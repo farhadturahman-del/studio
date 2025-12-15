@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Briefcase, PlusCircle, Search, UserX } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Briefcase, PlusCircle, Search, UserX, Users, GraduationCap, Building } from "lucide-react";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
+
 
 import type { Alumnus } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -11,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { AddAlumniForm } from "@/components/add-alumni-form";
 
 type SortKey = keyof Alumnus;
@@ -32,8 +34,8 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
 
 
   const handleAddAlumnus = (newAlumnus: Omit<Alumnus, 'id'>) => {
-    const newId = (Math.max(...alumni.map(a => parseInt(a.id, 10))) + 1).toString().padStart(7, '0');
-    setAlumni(prevAlumni => [...prevAlumni, { ...newAlumnus, id: newId }]);
+    const newId = (Math.max(0, ...alumni.map(a => parseInt(a.id, 10))) + 1).toString().padStart(7, '0');
+    setAlumni(prevAlumni => [{ ...newAlumnus, id: newId }, ...prevAlumni]);
     setIsFormOpen(false);
   };
 
@@ -100,14 +102,29 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
     return filtered;
   }, [alumni, searchTerm, major, entryYear, gradYear, employmentStatus, sortConfig]);
 
+  const majorDistribution = React.useMemo(() => {
+    const counts: { [key: string]: number } = {};
+    uniqueMajors.forEach(m => counts[m] = 0);
+    alumni.forEach(a => {
+        if(counts[a.major] !== undefined) {
+            counts[a.major]++;
+        }
+    });
+    return Object.keys(counts).map(m => ({ name: m, value: counts[m]}));
+  }, [alumni, uniqueMajors]);
+
+
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold tracking-tight">Direktori Alumni</h2>
+      <div className="flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <h1 className="text-3xl font-bold tracking-tight">Dasbor Alumni</h1>
+            <p className="text-muted-foreground">Analisis dan kelola data alumni Anda.</p>
+        </div>
         <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
           <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
+            <Button size="lg" className="shadow-md">
+              <PlusCircle className="mr-2 h-5 w-5" />
               Tambah Alumni
             </Button>
           </DialogTrigger>
@@ -129,156 +146,227 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
         </Dialog>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Filter Alumni</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Cari berdasarkan nama atau NPM..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10"
-            />
-          </div>
-          <div className="space-y-4">
-            <div>
-              <p className="text-sm font-medium mb-2">Jurusan</p>
-              <div className="flex flex-wrap gap-2">
-                <Button variant={major === "all" ? "default" : "outline"} onClick={() => setMajor("all")} size="sm">
-                  Semua Jurusan
-                </Button>
-                {uniqueMajors.map((m) => (
-                  <Button
-                    key={m}
-                    variant={major === m ? "default" : "outline"}
-                    onClick={() => setMajor(major === m ? "all" : m)}
-                    size="sm"
-                  >
-                    {m}
-                  </Button>
-                ))}
-              </div>
-            </div>
-             <Separator />
-            <div className="flex flex-col flex-wrap items-center gap-4 sm:flex-row">
-              <Select value={entryYear} onValueChange={setEntryYear}>
-                <SelectTrigger className="w-full flex-1 min-w-[150px]">
-                  <SelectValue placeholder="Tahun Masuk" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua Tahun Masuk</SelectItem>
-                  {uniqueEntryYears.map((year) => (
-                    <SelectItem key={year} value={String(year)}>
-                      {year}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="shadow-lg">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Alumni</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{alumni.length}</div>
+            <p className="text-xs text-muted-foreground">alumni terdaftar</p>
+          </CardContent>
+        </Card>
+        <Card className="shadow-lg">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Sudah Bekerja</CardTitle>
+            <Briefcase className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{alumni.filter(a => a.isEmployed).length}</div>
+            <p className="text-xs text-muted-foreground">lulusan telah mendapat pekerjaan</p>
+          </CardContent>
+        </Card>
+        <Card className="shadow-lg">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Jumlah Jurusan</CardTitle>
+            <GraduationCap className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{uniqueMajors.length}</div>
+            <p className="text-xs text-muted-foreground">jurusan yang tersedia</p>
+          </CardContent>
+        </Card>
+         <Card className="shadow-lg">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Lulusan Terbaru</CardTitle>
+            <Building className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{Math.max(...alumni.map(a => a.graduationYear))}</div>
+            <p className="text-xs text-muted-foreground">angkatan lulusan termuda</p>
+          </CardContent>
+        </Card>
+      </div>
 
-              <Select value={gradYear} onValueChange={setGradYear}>
-                <SelectTrigger className="w-full flex-1 min-w-[150px]">
-                  <SelectValue placeholder="Tahun Tamat" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua Tahun Tamat</SelectItem>
-                  {uniqueGradYears.map((year) => (
-                    <SelectItem key={year} value={String(year)}>
-                      {year}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-1 shadow-lg">
+            <CardHeader>
+            <CardTitle>Distribusi Jurusan</CardTitle>
+            <CardDescription>Persebaran jumlah alumni per jurusan.</CardDescription>
+            </CardHeader>
+            <CardContent className="pl-2">
+                <ResponsiveContainer width="100%" height={350}>
+                    <BarChart data={majorDistribution} layout="vertical">
+                        <XAxis type="number" hide />
+                        <YAxis 
+                            dataKey="name" 
+                            type="category" 
+                            width={120} 
+                            tickLine={false} 
+                            axisLine={false}
+                            fontSize={12}
+                            />
+                        <Tooltip 
+                            cursor={{ fill: 'hsl(var(--accent) / 0.2)'}}
+                            contentStyle={{ 
+                                background: 'hsl(var(--background))',
+                                borderRadius: 'var(--radius)',
+                                border: '1px solid hsl(var(--border))'
+                            }}
+                        />
+                        <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} barSize={20} />
+                    </BarChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
 
-              <div className="flex w-full gap-2 sm:w-auto">
-                <Button
-                  variant={employmentStatus === "employed" ? "default" : "outline"}
-                  onClick={() => setEmploymentStatus(employmentStatus === "employed" ? "all" : "employed")}
-                  className="flex-1"
-                >
-                  <Briefcase className="mr-2 h-4 w-4" /> Bekerja
-                </Button>
-                <Button
-                  variant={employmentStatus === "unemployed" ? "default" : "outline"}
-                  onClick={() => setEmploymentStatus(employmentStatus === "unemployed" ? "all" : "unemployed")}
-                  className="flex-1"
-                >
-                  <UserX className="mr-2 h-4 w-4" /> Tidak Bekerja
-                </Button>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Data Alumni</CardTitle>
-          <CardDescription>{filteredAndSortedAlumni.length} alumni ditemukan</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[120px]">
-                    <Button variant="ghost" onClick={() => requestSort("id")}>
-                      NPM {getSortIcon("id")}
-                    </Button>
-                  </TableHead>
-                  <TableHead>
-                    <Button variant="ghost" onClick={() => requestSort("name")}>
-                      Nama Alumni {getSortIcon("name")}
-                    </Button>
-                  </TableHead>
-                  <TableHead>
-                    <Button variant="ghost" onClick={() => requestSort("major")}>
-                      Jurusan {getSortIcon("major")}
-                    </Button>
-                  </TableHead>
-                  <TableHead className="text-center">
-                    <Button variant="ghost" onClick={() => requestSort("entryYear")}>
-                      Masuk {getSortIcon("entryYear")}
-                    </Button>
-                  </TableHead>
-                  <TableHead className="text-center">
-                    <Button variant="ghost" onClick={() => requestSort("graduationYear")}>
-                      Tamat {getSortIcon("graduationYear")}
-                    </Button>
-                  </TableHead>
-                  <TableHead className="text-right">Status Kerja</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredAndSortedAlumni.length > 0 ? (
-                  filteredAndSortedAlumni.map((alumnus) => (
-                    <TableRow key={alumnus.id} className="transition-colors hover:bg-muted/50">
-                      <TableCell className="font-code font-medium">{alumnus.id}</TableCell>
-                      <TableCell>{alumnus.name}</TableCell>
-                      <TableCell>{alumnus.major}</TableCell>
-                      <TableCell className="text-center">{alumnus.entryYear}</TableCell>
-                      <TableCell className="text-center">{alumnus.graduationYear}</TableCell>
-                      <TableCell className="text-right">
-                        <Badge variant={alumnus.isEmployed ? "default" : "secondary"} className="w-[100px] justify-center">
-                          {alumnus.isEmployed ? "Bekerja" : "Tidak Bekerja"}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center">
-                      Tidak ada data alumni yang cocok dengan kriteria.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+        <div className="lg:col-span-2 space-y-6">
+            <Card className="shadow-lg">
+                <CardHeader>
+                <CardTitle>Filter & Pencarian</CardTitle>
+                <CardDescription>Persempit pencarian Anda dengan filter di bawah ini.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                <div className="relative w-full">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                    placeholder="Cari berdasarkan nama atau NPM..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10"
+                    />
+                </div>
+                <div className="space-y-4">
+                    <div>
+                    <p className="text-sm font-medium mb-2 text-muted-foreground">Filter Cepat</p>
+                    <div className="flex flex-wrap gap-2">
+                        <Button variant={major === "all" ? "default" : "outline"} onClick={() => setMajor("all")} size="sm">
+                        Semua Jurusan
+                        </Button>
+                        {uniqueMajors.map((m) => (
+                        <Button
+                            key={m}
+                            variant={major === m ? "default" : "outline"}
+                            onClick={() => setMajor(major === m ? "all" : m)}
+                            size="sm"
+                        >
+                            {m}
+                        </Button>
+                        ))}
+                    </div>
+                    </div>
+                    <Separator />
+                    <div className="flex flex-col flex-wrap items-center gap-4 sm:flex-row">
+                    <Select value={entryYear} onValueChange={setEntryYear}>
+                        <SelectTrigger className="w-full flex-1 min-w-[150px]">
+                        <SelectValue placeholder="Tahun Masuk" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        <SelectItem value="all">Semua Tahun Masuk</SelectItem>
+                        {uniqueEntryYears.map((year) => (
+                            <SelectItem key={year} value={String(year)}>
+                            {year}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+
+                    <Select value={gradYear} onValueChange={setGradYear}>
+                        <SelectTrigger className="w-full flex-1 min-w-[150px]">
+                        <SelectValue placeholder="Tahun Tamat" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        <SelectItem value="all">Semua Tahun Tamat</SelectItem>
+                        {uniqueGradYears.map((year) => (
+                            <SelectItem key={year} value={String(year)}>
+                            {year}
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+
+                    <div className="flex w-full gap-2 sm:w-auto">
+                        <Button
+                        variant={employmentStatus === "employed" ? "default" : "outline"}
+                        onClick={() => setEmploymentStatus(employmentStatus === "employed" ? "all" : "employed")}
+                        className="flex-1"
+                        >
+                        <Briefcase className="mr-2 h-4 w-4" /> Bekerja
+                        </Button>
+                        <Button
+                        variant={employmentStatus === "unemployed" ? "default" : "outline"}
+                        onClick={() => setEmploymentStatus(employmentStatus === "unemployed" ? "all" : "unemployed")}
+                        className="flex-1"
+                        >
+                        <UserX className="mr-2 h-4 w-4" /> Belum Bekerja
+                        </Button>
+                    </div>
+                    </div>
+                </div>
+                </CardContent>
+            </Card>
+
+            <Card className="shadow-lg">
+                <CardHeader>
+                <CardTitle>Direktori Alumni</CardTitle>
+                <CardDescription>{filteredAndSortedAlumni.length} alumni ditemukan.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                <div className="overflow-x-auto rounded-lg border">
+                    <Table>
+                    <TableHeader>
+                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                        <TableHead>
+                            <Button variant="ghost" onClick={() => requestSort("name")} className="px-2">
+                            Nama Alumni {getSortIcon("name")}
+                            </Button>
+                        </TableHead>
+                        <TableHead>
+                            <Button variant="ghost" onClick={() => requestSort("major")} className="px-2">
+                            Jurusan {getSortIcon("major")}
+                            </Button>
+                        </TableHead>
+                        <TableHead className="text-center">
+                            <Button variant="ghost" onClick={() => requestSort("graduationYear")} className="px-2">
+                            Tamat {getSortIcon("graduationYear")}
+                            </Button>
+                        </TableHead>
+                        <TableHead className="text-right pr-4">Status</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {filteredAndSortedAlumni.length > 0 ? (
+                        filteredAndSortedAlumni.map((alumnus) => (
+                            <TableRow key={alumnus.id} className="transition-colors hover:bg-muted/50">
+                            <TableCell className="font-medium">
+                                <div className="font-bold">{alumnus.name}</div>
+                                <div className="text-xs text-muted-foreground">{alumnus.id}</div>
+                            </TableCell>
+                            <TableCell>{alumnus.major}</TableCell>
+                            <TableCell className="text-center">{alumnus.graduationYear}</TableCell>
+                            <TableCell className="text-right pr-4">
+                                <Badge variant={alumnus.isEmployed ? "default" : "secondary"} className="w-[105px] justify-center">
+                                {alumnus.isEmployed ? "Bekerja" : "Belum Bekerja"}
+                                </Badge>
+                            </TableCell>
+                            </TableRow>
+                        ))
+                        ) : (
+                        <TableRow>
+                            <TableCell colSpan={6} className="h-24 text-center">
+                            Tidak ada data alumni yang cocok dengan kriteria.
+                            </TableCell>
+                        </TableRow>
+                        )}
+                    </TableBody>
+                    </Table>
+                </div>
+                </CardContent>
+            </Card>
+        </div>
+    </div>
     </div>
   );
 }

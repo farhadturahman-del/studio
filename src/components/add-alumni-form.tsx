@@ -161,7 +161,7 @@ export function AddAlumniForm({ onAddAlumnus, onCancel, majors, entryYears, grad
                     <FormControl>
                       <RadioGroupItem value="false" />
                     </FormControl>
-                    <FormLabel className="font-normal">Tidak Bekerja</FormLabel>
+                    <FormLabel className="font-normal">Belum Bekerja</FormLabel>
                   </FormItem>
                 </RadioGroup>
               </FormControl>
