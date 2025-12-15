@@ -48,6 +48,16 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
     () => [...new Set(alumni.map((a) => a.graduationYear))].sort((a, b) => b - a),
     [alumni]
   );
+  
+  const latestGradYear = React.useMemo(() => Math.max(...alumni.map(a => a.graduationYear)), [alumni]);
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setMajor("all");
+    setEntryYear("all");
+    setGradYear("all");
+    setEmploymentStatus("all");
+  }
 
   const requestSort = (key: SortKey) => {
     let direction: SortDirection = "ascending";
@@ -147,7 +157,7 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
       </div>
 
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="shadow-lg">
+        <Card className="shadow-lg hover:bg-muted/50 transition-colors cursor-pointer" onClick={resetFilters}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Alumni</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -157,7 +167,7 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
             <p className="text-xs text-muted-foreground">alumni terdaftar</p>
           </CardContent>
         </Card>
-        <Card className="shadow-lg">
+        <Card className="shadow-lg hover:bg-muted/50 transition-colors cursor-pointer" onClick={() => { resetFilters(); setEmploymentStatus("employed"); }}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Sudah Bekerja</CardTitle>
             <Briefcase className="h-4 w-4 text-muted-foreground" />
@@ -177,13 +187,13 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
             <p className="text-xs text-muted-foreground">jurusan yang tersedia</p>
           </CardContent>
         </Card>
-         <Card className="shadow-lg">
+         <Card className="shadow-lg hover:bg-muted/50 transition-colors cursor-pointer" onClick={() => { resetFilters(); setGradYear(String(latestGradYear)); }}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Lulusan Terbaru</CardTitle>
             <Building className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{Math.max(...alumni.map(a => a.graduationYear))}</div>
+            <div className="text-2xl font-bold">{latestGradYear}</div>
             <p className="text-xs text-muted-foreground">angkatan lulusan termuda</p>
           </CardContent>
         </Card>
