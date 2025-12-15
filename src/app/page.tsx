@@ -1,13 +1,17 @@
 import AlumniDirectory from "@/components/alumni-directory";
 import Header from "@/components/header";
+import Hero from "@/components/hero";
 import { alumni } from "@/lib/alumni-data";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen w-full flex-col bg-background">
+    <div className="flex min-h-screen w-full flex-col">
       <Header />
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <AlumniDirectory alumni={alumni} />
+      <main className="flex-1">
+        <Hero />
+        <div className="container mx-auto px-4 md:px-6 py-8">
+          <AlumniDirectory alumni={alumni} />
+        </div>
       </main>
     </div>
   );

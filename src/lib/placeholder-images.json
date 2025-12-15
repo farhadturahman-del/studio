@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "A vibrant image of diverse graduates tossing their caps in the air, symbolizing success and achievement.",
+      "imageUrl": "https://images.unsplash.com/photo-1681396022546-43d683a12a47?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxncmFkdWF0aW9uJTIwY2VsZWJyYXRpb258ZW58MHx8fHwxNzY1NzIxMTI1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "graduation celebration"
+    }
+  ]
 }

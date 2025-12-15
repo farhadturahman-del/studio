@@ -125,39 +125,9 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
 
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-4">
-        <div>
-            <h1 className="text-3xl font-bold tracking-tight">Dasbor Alumni</h1>
-            <p className="text-muted-foreground">Analisis dan kelola data alumni Anda.</p>
-        </div>
-        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-          <DialogTrigger asChild>
-            <Button size="lg" className="shadow-md">
-              <PlusCircle className="mr-2 h-5 w-5" />
-              Tambah Alumni
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>Tambah Data Alumni Baru</DialogTitle>
-              <DialogDescription>
-                Isi formulir di bawah ini untuk menambahkan alumni baru ke dalam sistem.
-              </DialogDescription>
-            </DialogHeader>
-            <AddAlumniForm 
-              onAddAlumnus={handleAddAlumnus} 
-              majors={uniqueMajors} 
-              entryYears={uniqueEntryYears}
-              gradYears={uniqueGradYears}
-              onCancel={() => setIsFormOpen(false)}
-            />
-          </DialogContent>
-        </Dialog>
-      </div>
-
+    <div className="space-y-8">
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="shadow-lg hover:bg-muted/50 transition-colors cursor-pointer" onClick={resetFilters}>
+        <Card className="transform transition-transform hover:-translate-y-1 hover:shadow-2xl cursor-pointer" onClick={resetFilters}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Alumni</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -167,7 +137,7 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
             <p className="text-xs text-muted-foreground">alumni terdaftar</p>
           </CardContent>
         </Card>
-        <Card className="shadow-lg hover:bg-muted/50 transition-colors cursor-pointer" onClick={() => { resetFilters(); setEmploymentStatus("employed"); }}>
+        <Card className="transform transition-transform hover:-translate-y-1 hover:shadow-2xl cursor-pointer" onClick={() => { resetFilters(); setEmploymentStatus("employed"); }}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Sudah Bekerja</CardTitle>
             <Briefcase className="h-4 w-4 text-muted-foreground" />
@@ -177,7 +147,7 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
             <p className="text-xs text-muted-foreground">lulusan telah mendapat pekerjaan</p>
           </CardContent>
         </Card>
-        <Card className="shadow-lg">
+        <Card className="transform transition-transform hover:-translate-y-1 hover:shadow-2xl">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Jumlah Jurusan</CardTitle>
             <GraduationCap className="h-4 w-4 text-muted-foreground" />
@@ -187,7 +157,7 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
             <p className="text-xs text-muted-foreground">jurusan yang tersedia</p>
           </CardContent>
         </Card>
-         <Card className="shadow-lg hover:bg-muted/50 transition-colors cursor-pointer" onClick={() => { resetFilters(); setGradYear(String(latestGradYear)); }}>
+         <Card className="transform transition-transform hover:-translate-y-1 hover:shadow-2xl cursor-pointer" onClick={() => { resetFilters(); setGradYear(String(latestGradYear)); }}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Lulusan Terbaru</CardTitle>
             <Building className="h-4 w-4 text-muted-foreground" />
@@ -199,8 +169,8 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
         </Card>
       </div>
 
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1 shadow-lg">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <Card className="lg:col-span-1 shadow-xl">
             <CardHeader>
             <CardTitle>Distribusi Jurusan</CardTitle>
             <CardDescription>Persebaran jumlah alumni per jurusan.</CardDescription>
@@ -233,10 +203,37 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
 
 
         <div className="lg:col-span-2 space-y-6">
-            <Card className="shadow-lg">
+            <Card className="shadow-xl">
                 <CardHeader>
-                <CardTitle>Filter & Pencarian</CardTitle>
-                <CardDescription>Persempit pencarian Anda dengan filter di bawah ini.</CardDescription>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Filter & Pencarian</CardTitle>
+                      <CardDescription>Persempit pencarian Anda dengan filter di bawah ini.</CardDescription>
+                    </div>
+                    <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="shadow-md">
+                          <PlusCircle className="mr-2 h-5 w-5" />
+                          Tambah Alumni
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Tambah Data Alumni Baru</DialogTitle>
+                          <DialogDescription>
+                            Isi formulir di bawah ini untuk menambahkan alumni baru ke dalam sistem.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <AddAlumniForm 
+                          onAddAlumnus={handleAddAlumnus} 
+                          majors={uniqueMajors} 
+                          entryYears={uniqueEntryYears}
+                          gradYears={uniqueGradYears}
+                          onCancel={() => setIsFormOpen(false)}
+                        />
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
                 <div className="relative w-full">
@@ -318,7 +315,7 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
                 </CardContent>
             </Card>
 
-            <Card className="shadow-lg">
+            <Card className="shadow-xl">
                 <CardHeader>
                 <CardTitle>Direktori Alumni</CardTitle>
                 <CardDescription>{filteredAndSortedAlumni.length} alumni ditemukan.</CardDescription>
