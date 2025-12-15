@@ -40,14 +40,25 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
   };
 
   const uniqueMajors = React.useMemo(() => [...new Set(initialAlumni.map((a) => a.major))], [initialAlumni]);
-  const uniqueEntryYears = React.useMemo(
-    () => [...new Set(alumni.map((a) => a.entryYear))].sort((a, b) => b - a),
-    [alumni]
-  );
-  const uniqueGradYears = React.useMemo(
-    () => [...new Set(alumni.map((a) => a.graduationYear))].sort((a, b) => b - a),
-    [alumni]
-  );
+  
+  const allEntryYears = React.useMemo(() => {
+    const years = new Set(alumni.map((a) => a.entryYear));
+    const currentYear = new Date().getFullYear();
+    for (let i = 0; i < 10; i++) {
+        years.add(currentYear - i);
+    }
+    return Array.from(years).sort((a,b) => b-a);
+  }, [alumni]);
+
+  const allGradYears = React.useMemo(() => {
+    const years = new Set(alumni.map((a) => a.graduationYear));
+    const currentYear = new Date().getFullYear();
+    for (let i = -1; i < 10; i++) {
+        years.add(currentYear - i);
+    }
+    return Array.from(years).sort((a,b) => b-a);
+  }, [alumni]);
+
   
   const latestGradYear = React.useMemo(() => Math.max(...alumni.map(a => a.graduationYear)), [alumni]);
 
@@ -227,8 +238,8 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
                         <AddAlumniForm 
                           onAddAlumnus={handleAddAlumnus} 
                           majors={uniqueMajors} 
-                          entryYears={uniqueEntryYears}
-                          gradYears={uniqueGradYears}
+                          entryYears={allEntryYears}
+                          gradYears={allGradYears}
                           onCancel={() => setIsFormOpen(false)}
                         />
                       </DialogContent>
@@ -272,7 +283,7 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
                         </SelectTrigger>
                         <SelectContent>
                         <SelectItem value="all">Semua Tahun Masuk</SelectItem>
-                        {uniqueEntryYears.map((year) => (
+                        {allEntryYears.map((year) => (
                             <SelectItem key={year} value={String(year)}>
                             {year}
                             </SelectItem>
@@ -286,7 +297,7 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
                         </SelectTrigger>
                         <SelectContent>
                         <SelectItem value="all">Semua Tahun Tamat</SelectItem>
-                        {uniqueGradYears.map((year) => (
+                        {allGradYears.map((year) => (
                             <SelectItem key={year} value={String(year)}>
                             {year}
                             </SelectItem>
@@ -377,3 +388,5 @@ export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alu
     </div>
   );
 }
+
+    

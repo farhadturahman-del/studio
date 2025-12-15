@@ -107,7 +107,7 @@ export function AddAlumniForm({ onAddAlumnus, onCancel, majors, entryYears, grad
                     </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                        {[...entryYears, new Date().getFullYear() + 1].sort((a,b) => b-a).map((year) => (
+                        {entryYears.map((year) => (
                             <SelectItem key={year} value={String(year)}>{year}</SelectItem>
                         ))}
                     </SelectContent>
@@ -129,7 +129,7 @@ export function AddAlumniForm({ onAddAlumnus, onCancel, majors, entryYears, grad
                     </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                        {[...gradYears, new Date().getFullYear() + 1].sort((a,b) => b-a).map((year) => (
+                        {gradYears.map((year) => (
                             <SelectItem key={year} value={String(year)}>{year}</SelectItem>
                         ))}
                     </SelectContent>
@@ -177,3 +177,5 @@ export function AddAlumniForm({ onAddAlumnus, onCancel, majors, entryYears, grad
     </Form>
   );
 }
+
+    
