@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Briefcase, Search, UserX } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Briefcase, PlusCircle, Search, UserX } from "lucide-react";
 
 import type { Alumnus } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { AddAlumniForm } from "@/components/add-alumni-form";
 
 type SortKey = keyof Alumnus;
 type SortDirection = "ascending" | "descending";
 
-export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
+export default function AlumniDirectory({ alumni: initialAlumni }: { alumni: Alumnus[] }) {
+  const [alumni, setAlumni] = React.useState<Alumnus[]>(initialAlumni);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [major, setMajor] = React.useState("all");
   const [entryYear, setEntryYear] = React.useState("all");
@@ -25,8 +28,16 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
     key: "name",
     direction: "ascending",
   });
+  const [isFormOpen, setIsFormOpen] = React.useState(false);
 
-  const uniqueMajors = React.useMemo(() => [...new Set(alumni.map((a) => a.major))], [alumni]);
+
+  const handleAddAlumnus = (newAlumnus: Omit<Alumnus, 'id'>) => {
+    const newId = (Math.max(...alumni.map(a => parseInt(a.id, 10))) + 1).toString().padStart(7, '0');
+    setAlumni(prevAlumni => [...prevAlumni, { ...newAlumnus, id: newId }]);
+    setIsFormOpen(false);
+  };
+
+  const uniqueMajors = React.useMemo(() => [...new Set(initialAlumni.map((a) => a.major))], [initialAlumni]);
   const uniqueEntryYears = React.useMemo(
     () => [...new Set(alumni.map((a) => a.entryYear))].sort((a, b) => b - a),
     [alumni]
@@ -91,6 +102,33 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold tracking-tight">Direktori Alumni</h2>
+        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Tambah Alumni
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Tambah Data Alumni Baru</DialogTitle>
+              <DialogDescription>
+                Isi formulir di bawah ini untuk menambahkan alumni baru ke dalam sistem.
+              </DialogDescription>
+            </DialogHeader>
+            <AddAlumniForm 
+              onAddAlumnus={handleAddAlumnus} 
+              majors={uniqueMajors} 
+              entryYears={uniqueEntryYears}
+              gradYears={uniqueGradYears}
+              onCancel={() => setIsFormOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
       <Card>
         <CardHeader>
           <CardTitle>Filter Alumni</CardTitle>
@@ -244,5 +282,3 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
     </div>
   );
 }
-
-    
