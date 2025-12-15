@@ -8,14 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 
 type SortKey = keyof Alumnus;
 type SortDirection = "ascending" | "descending";
 
 export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [major, setMajor] = React.useState("all");
   const [entryYear, setEntryYear] = React.useState("all");
   const [gradYear, setGradYear] = React.useState("all");
   const [employmentStatus, setEmploymentStatus] = React.useState<"all" | "employed" | "unemployed">("all");
@@ -24,6 +26,7 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
     direction: "ascending",
   });
 
+  const uniqueMajors = React.useMemo(() => [...new Set(alumni.map((a) => a.major))], [alumni]);
   const uniqueEntryYears = React.useMemo(
     () => [...new Set(alumni.map((a) => a.entryYear))].sort((a, b) => b - a),
     [alumni]
@@ -58,6 +61,7 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
         searchTerm.trim() === "" ||
         a.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         a.id.includes(searchTerm);
+      const majorMatch = major === "all" || a.major === major;
       const entryYearMatch = entryYear === "all" || a.entryYear === parseInt(entryYear, 10);
       const gradYearMatch = gradYear === "all" || a.graduationYear === parseInt(gradYear, 10);
       const employmentMatch =
@@ -65,7 +69,7 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
         (employmentStatus === "employed" && a.isEmployed) ||
         (employmentStatus === "unemployed" && !a.isEmployed);
 
-      return searchMatch && entryYearMatch && gradYearMatch && employmentMatch;
+      return searchMatch && majorMatch && entryYearMatch && gradYearMatch && employmentMatch;
     });
 
     if (sortConfig !== null) {
@@ -83,7 +87,7 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
     }
 
     return filtered;
-  }, [alumni, searchTerm, entryYear, gradYear, employmentStatus, sortConfig]);
+  }, [alumni, searchTerm, major, entryYear, gradYear, employmentStatus, sortConfig]);
 
   return (
     <div className="space-y-6">
@@ -101,50 +105,71 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
               className="w-full pl-10"
             />
           </div>
-          <div className="flex flex-col flex-wrap items-center gap-4 sm:flex-row">
-            <Select value={entryYear} onValueChange={setEntryYear}>
-              <SelectTrigger className="w-full flex-1 min-w-[150px]">
-                <SelectValue placeholder="Tahun Masuk" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Semua Tahun Masuk</SelectItem>
-                {uniqueEntryYears.map((year) => (
-                  <SelectItem key={year} value={String(year)}>
-                    {year}
-                  </SelectItem>
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm font-medium mb-2">Jurusan</p>
+              <div className="flex flex-wrap gap-2">
+                <Button variant={major === "all" ? "default" : "outline"} onClick={() => setMajor("all")} size="sm">
+                  Semua Jurusan
+                </Button>
+                {uniqueMajors.map((m) => (
+                  <Button
+                    key={m}
+                    variant={major === m ? "default" : "outline"}
+                    onClick={() => setMajor(major === m ? "all" : m)}
+                    size="sm"
+                  >
+                    {m}
+                  </Button>
                 ))}
-              </SelectContent>
-            </Select>
+              </div>
+            </div>
+             <Separator />
+            <div className="flex flex-col flex-wrap items-center gap-4 sm:flex-row">
+              <Select value={entryYear} onValueChange={setEntryYear}>
+                <SelectTrigger className="w-full flex-1 min-w-[150px]">
+                  <SelectValue placeholder="Tahun Masuk" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Tahun Masuk</SelectItem>
+                  {uniqueEntryYears.map((year) => (
+                    <SelectItem key={year} value={String(year)}>
+                      {year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
-            <Select value={gradYear} onValueChange={setGradYear}>
-              <SelectTrigger className="w-full flex-1 min-w-[150px]">
-                <SelectValue placeholder="Tahun Tamat" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Semua Tahun Tamat</SelectItem>
-                {uniqueGradYears.map((year) => (
-                  <SelectItem key={year} value={String(year)}>
-                    {year}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              <Select value={gradYear} onValueChange={setGradYear}>
+                <SelectTrigger className="w-full flex-1 min-w-[150px]">
+                  <SelectValue placeholder="Tahun Tamat" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Semua Tahun Tamat</SelectItem>
+                  {uniqueGradYears.map((year) => (
+                    <SelectItem key={year} value={String(year)}>
+                      {year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
 
-            <div className="flex w-full gap-2 sm:w-auto">
-              <Button
-                variant={employmentStatus === "employed" ? "default" : "outline"}
-                onClick={() => setEmploymentStatus(employmentStatus === "employed" ? "all" : "employed")}
-                className="flex-1"
-              >
-                <Briefcase className="mr-2 h-4 w-4" /> Bekerja
-              </Button>
-              <Button
-                variant={employmentStatus === "unemployed" ? "default" : "outline"}
-                onClick={() => setEmploymentStatus(employmentStatus === "unemployed" ? "all" : "unemployed")}
-                className="flex-1"
-              >
-                <UserX className="mr-2 h-4 w-4" /> Tidak Bekerja
-              </Button>
+              <div className="flex w-full gap-2 sm:w-auto">
+                <Button
+                  variant={employmentStatus === "employed" ? "default" : "outline"}
+                  onClick={() => setEmploymentStatus(employmentStatus === "employed" ? "all" : "employed")}
+                  className="flex-1"
+                >
+                  <Briefcase className="mr-2 h-4 w-4" /> Bekerja
+                </Button>
+                <Button
+                  variant={employmentStatus === "unemployed" ? "default" : "outline"}
+                  onClick={() => setEmploymentStatus(employmentStatus === "unemployed" ? "all" : "unemployed")}
+                  className="flex-1"
+                >
+                  <UserX className="mr-2 h-4 w-4" /> Tidak Bekerja
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
@@ -153,6 +178,7 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
       <Card>
         <CardHeader>
           <CardTitle>Data Alumni</CardTitle>
+          <CardDescription>{filteredAndSortedAlumni.length} alumni ditemukan</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -218,3 +244,5 @@ export default function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
     </div>
   );
 }
+
+    
